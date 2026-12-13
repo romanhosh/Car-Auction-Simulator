@@ -1,0 +1,12 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Play Car Auction Simulator",
+            "request": "launch",
+            "mainClass": "Main",
+            "console": "integratedTerminal"
+        }
+    ]
+}
