@@ -1,17 +1,19 @@
-import java.util.ArrayList;
-import java.util.LinkedList;
 import java.util.Queue;
+import java.util.LinkedList;
+import java.util.List;
 
-// Standalone version for use until Roman's Auction.java is available.
 public class Auction {
+
     private Car car;
-    private Queue<Player> turns = new LinkedList<>();
+    private Queue<Player> turns;
     private Player highestBidder;
     private int currentBid;
 
-    public Auction(Car car, ArrayList<Player> players) {
+    public Auction(Car car, List<Player> players) {
         this.car = car;
-        turns.addAll(players);
+        turns = new LinkedList<>(players);
+        highestBidder = null;
+        currentBid = 0;
     }
 
     public Player getCurrentPlayer() {
@@ -30,6 +32,7 @@ public class Auction {
         if (highestBidder == null) {
             return car.getStartingBid();
         }
+
         return currentBid + 500;
     }
 
@@ -38,30 +41,38 @@ public class Auction {
     }
 
     public boolean placeBid(int amount) {
-        Player bidder = getCurrentPlayer();
-        if (bidder == null || amount < getMinimumBid() || amount > bidder.getBudget()) {
+        if (isFinished()) {
             return false;
         }
 
-        // The leader waits outside the queue until someone outbids them.
-        if (highestBidder != null) {
-            turns.add(highestBidder);
+        if (amount < getMinimumBid() || amount > getCurrentPlayer().getBudget()) {
+            return false;
         }
-        highestBidder = turns.remove();
+
+        Player player = turns.poll();
+
+        if (highestBidder != null) {
+            turns.offer(highestBidder);
+        }
+
+        highestBidder = player;
         currentBid = amount;
-        finishIfSold();
+
+        finishIfNeeded();
         return true;
     }
 
     public void pass() {
-        if (!isFinished()) {
-            turns.remove();
-            finishIfSold();
+        if (isFinished()) {
+            return;
         }
+
+        turns.poll();
+        finishIfNeeded();
     }
 
-    private void finishIfSold() {
-        if (isFinished() && highestBidder != null) {
+    private void finishIfNeeded() {
+        if (turns.isEmpty() && highestBidder != null) {
             highestBidder.purchaseCar(car, currentBid);
         }
     }
